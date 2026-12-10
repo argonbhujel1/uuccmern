@@ -61,6 +61,7 @@ function World({ drive, started, setNearby, onOpen }) {
   const keys = useRef({});
   const cameraTarget = useRef(new THREE.Vector3());
   const lastNearby = useRef("");
+  const wheelThrottle = useRef(0);
   const blocks = useMemo(() => [
     [-22,-13,5,8],[-22,0,5,7],[-22,15,5,7],[22,-13,5,8],[22,0,5,7],[22,15,5,7],
     [-13,-22,7,5],[0,-22,7,5],[13,-22,7,5],[-13,22,7,5],[0,22,7,5],[13,22,7,5]
@@ -84,12 +85,24 @@ function World({ drive, started, setNearby, onOpen }) {
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
   }, [started, onOpen]);
   useEffect(() => { keys.current = { ...keys.current, ...drive }; }, [drive]);
+  useEffect(() => {
+    const wheel = event => {
+      if (!started) return;
+      event.preventDefault();
+      wheelThrottle.current = THREE.MathUtils.clamp(wheelThrottle.current + event.deltaY * 0.0025, -1, 1);
+    };
+    window.addEventListener("wheel", wheel, { passive: false });
+    return () => window.removeEventListener("wheel", wheel);
+  }, [started]);
   useFrame(({ camera }, delta) => {
     if (!vehicleRef.current) return;
     const dt = Math.min(delta, 0.04);
     const p = vehicleRef.current.position;
     const k = started ? keys.current : {};
-    velocity.current = THREE.MathUtils.damp(velocity.current, k.forward ? 10 : k.back ? -4 : 0, 2.4, dt);
+    const scrollInput = wheelThrottle.current;
+    wheelThrottle.current = THREE.MathUtils.damp(wheelThrottle.current, 0, 2.8, dt);
+    const targetSpeed = k.forward ? 10 : k.back ? -4 : scrollInput > 0.025 ? 10 * scrollInput : scrollInput < -0.025 ? 4 * scrollInput : 0;
+    velocity.current = THREE.MathUtils.damp(velocity.current, targetSpeed, 2.4, dt);
     const steering = (k.left ? 1 : 0) - (k.right ? 1 : 0);
     vehicleRef.current.rotation.y += steering * dt * (0.9 + Math.abs(velocity.current) * 0.075) * (velocity.current < -0.1 ? -1 : 1);
     const dir = new THREE.Vector3(0, 0, -1).applyQuaternion(vehicleRef.current.quaternion);
@@ -148,11 +161,15 @@ export default function App() {
   const [nearby,setNearby] = useState("");
   const [panel,setPanel] = useState("");
   const [mapOpen,setMapOpen] = useState(false);
+  const swipeStart = useRef(null);
   const openPanel = id => { setPanel(id); setNearby(id); };
   const active = destinations.find(d=>d.id===nearby);
   const data = content[panel];
   useEffect(()=>{ const esc=e=>{if(e.key==="Escape")setPanel("");};window.addEventListener("keydown",esc);return()=>window.removeEventListener("keydown",esc);},[]);
-  return <main className="game-shell">
+  const handleTouchStart = e => { if (e.pointerType !== "touch" || e.target.closest("button,a")) return; swipeStart.current = { x:e.clientX, y:e.clientY }; };
+  const handleTouchMove = e => { if (!swipeStart.current || e.pointerType !== "touch") return; const dx=e.clientX-swipeStart.current.x, dy=e.clientY-swipeStart.current.y; setDrive({ forward:dy < -18, back:dy > 18, left:dx < -22, right:dx > 22 }); };
+  const handleTouchEnd = e => { if (e.pointerType !== "touch") return; swipeStart.current=null; setDrive({forward:false,back:false,left:false,right:false}); };
+  return <main className="game-shell" onPointerDown={handleTouchStart} onPointerMove={handleTouchMove} onPointerUp={handleTouchEnd} onPointerCancel={handleTouchEnd}>
     <Canvas shadows camera={{position:[0,8,12],fov:48}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}}><Suspense fallback={null}><World drive={drive} started={started} setNearby={setNearby} onOpen={openPanel}/></Suspense></Canvas>
     <div className="game-vignette" />
     <header className="game-header">
@@ -160,8 +177,8 @@ export default function App() {
       <div className="game-header-right"><span className="world-status"><i/> WORLD 001 · LIVE</span><button onClick={()=>setMapOpen(v=>!v)} className="hud-button">WORLD MAP <b>⌖</b></button></div>
     </header>
     <div className="game-title"><span>AN INTERACTIVE COMPANY EXPERIENCE</span><h1>Drive into<br/><em>what's possible.</em></h1><p>Explore the UUCC world. Discover what we do, what we build and the people behind it.</p></div>
-    <div className="game-footer"><span>WASD / ARROW KEYS <b>·</b> DRIVE</span><span> E <b>·</b> INTERACT</span><span>UUCC DIGITAL WORLD <b>·</b> 2026</span></div>
-    {!started && <div className="start-screen"><div className="start-card"><div className="start-kicker"><i/> WELCOME TO UUCC WORLD</div><div className="start-logo">U<span>.</span></div><h2>A different way<br/>to discover <em>UUCC.</em></h2><p>This isn't a website you scroll through. It's a world you explore. Take the wheel and find your way around.</p><button className="start-button" onClick={()=>setStarted(true)}>START EXPLORING <span>↗</span></button><small>DESKTOP: WASD / ARROWS &nbsp; · &nbsp; MOBILE: ON-SCREEN CONTROLS</small></div></div>}
+    <div className="game-footer"><span>WHEEL / WASD <b>·</b> DRIVE</span><span> E <b>·</b> INTERACT</span><span>UUCC DIGITAL WORLD <b>·</b> 2026</span></div>
+    {!started && <div className="start-screen"><div className="start-card"><div className="start-kicker"><i/> WELCOME TO UUCC WORLD</div><div className="start-logo">U<span>.</span></div><h2>A different way<br/>to discover <em>UUCC.</em></h2><p>This isn't a website you scroll through. It's a world you explore. Take the wheel and find your way around.</p><button className="start-button" onClick={()=>setStarted(true)}>START EXPLORING <span>↗</span></button><small>DESKTOP: SCROLL / WASD &nbsp; · &nbsp; MOBILE: SWIPE OR TOUCH CONTROLS</small></div></div>}
     {started && <div className="drive-controls"><div><DriveButton dir="left" setDrive={setDrive}>←</DriveButton><DriveButton dir="right" setDrive={setDrive}>→</DriveButton></div><div><DriveButton dir="forward" setDrive={setDrive}>↑</DriveButton><DriveButton dir="back" setDrive={setDrive}>↓</DriveButton></div></div>}
     {started && active && !panel && <button className="nearby-prompt" onClick={()=>openPanel(active.id)}><small>LOCATION DISCOVERED · {active.number}</small><strong>{active.name}</strong><span>PRESS E OR TAP TO ENTER ↗</span></button>}
     {mapOpen && <div className="map-panel"><div className="panel-top"><span>WORLD NAVIGATION</span><button onClick={()=>setMapOpen(false)}>×</button></div><h3>Choose your destination.</h3>{destinations.map(d=><button key={d.id} className="map-destination" onClick={()=>{setMapOpen(false);openPanel(d.id);}}><span>{d.number}</span><strong>{d.name}</strong><b>↗</b></button>)}</div>}
