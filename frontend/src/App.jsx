@@ -148,7 +148,6 @@ export default function App() {
   const [nearby,setNearby] = useState("");
   const [panel,setPanel] = useState("");
   const [mapOpen,setMapOpen] = useState(false);
-  const [muted,setMuted] = useState(true);
   const openPanel = id => { setPanel(id); setNearby(id); };
   const active = destinations.find(d=>d.id===nearby);
   const data = content[panel];
@@ -158,7 +157,7 @@ export default function App() {
     <div className="game-vignette" />
     <header className="game-header">
       <a className="game-brand" href="#" onClick={e=>{e.preventDefault();setStarted(false);setPanel("");}}><span className="game-mark">U.</span><span>UUCC<small>UNIVERSAL UTILITY & COMPUTING COMPANY</small></span></a>
-      <div className="game-header-right"><span className="world-status"><i/> WORLD 001 · LIVE</span><button onClick={()=>setMapOpen(v=>!v)} className="hud-button">WORLD MAP <b>⌖</b></button><button onClick={()=>setMuted(v=>!v)} className="hud-button sound-button">{muted?"SOUND OFF":"SOUND ON"}</button></div>
+      <div className="game-header-right"><span className="world-status"><i/> WORLD 001 · LIVE</span><button onClick={()=>setMapOpen(v=>!v)} className="hud-button">WORLD MAP <b>⌖</b></button></div>
     </header>
     <div className="game-title"><span>AN INTERACTIVE COMPANY EXPERIENCE</span><h1>Drive into<br/><em>what's possible.</em></h1><p>Explore the UUCC world. Discover what we do, what we build and the people behind it.</p></div>
     <div className="game-footer"><span>WASD / ARROW KEYS <b>·</b> DRIVE</span><span> E <b>·</b> INTERACT</span><span>UUCC DIGITAL WORLD <b>·</b> 2026</span></div>
