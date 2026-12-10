@@ -112,11 +112,51 @@ function World({started,keysRef,cameraYaw,cameraPitch,setNearby,onOpen}){
   <ContactShadows position={[0,-.13,0]} opacity={.32} scale={9} blur={2.5} far={4}/>
  </>
 }
+function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId}) {
+ const person=useRef(), walk=useRef({legs:[],arms:[]}), cam=useRef(new THREE.Vector3(0,3,7)), velocity=useRef(new THREE.Vector3());
+ useFrame(({camera},delta)=>{
+  if(!person.current)return;
+  const dt=Math.min(delta,.04),p=person.current.position,k=keysRef.current||{};
+  const forward=(k.forward?1:0)-(k.back?1:0),side=(k.right?1:0)-(k.left?1:0);
+  const dir=new THREE.Vector3(side,0,-forward);
+  if(dir.lengthSq())dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw.current);
+  velocity.current.lerp(dir.multiplyScalar(4),1-Math.exp(-8*dt));
+  const next=p.clone().addScaledVector(velocity.current,dt);
+  if(Math.abs(next.x)<5.4&&Math.abs(next.z)<5.4)p.copy(next);
+  if(velocity.current.length()>.2){person.current.rotation.y=Math.atan2(-velocity.current.x,-velocity.current.z);const phase=performance.now()*.008;walk.current.legs.forEach((o,i)=>{if(o)o.rotation.x=Math.sin(phase+i*Math.PI)*.45});walk.current.arms.forEach((o,i)=>{if(o)o.rotation.x=-Math.sin(phase+i*Math.PI)*.25});}
+  const behind=new THREE.Vector3(Math.sin(cameraYaw.current)*5,2.6+cameraPitch.current*1.5,Math.cos(cameraYaw.current)*5);
+  cam.current.lerp(p.clone().add(behind),1-Math.exp(-4*dt));camera.position.copy(cam.current);camera.lookAt(p.x,p.y+1,p.z);
+ });
+ const office=roomId==="company"||roomId==="team"||roomId==="contact";
+ return <>
+  <color attach="background" args={["#222a28"]}/><fog attach="fog" args={["#222a28",18,32]}/>
+  <ambientLight intensity={1.1}/><hemisphereLight args={["#d9e2dc","#343a35",1.1]}/><directionalLight position={[-4,8,5]} intensity={2.1} castShadow/>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.12,0]} receiveShadow><planeGeometry args={[12,12]}/><meshStandardMaterial color="#77766d" roughness={.9}/></mesh>
+  <mesh position={[0,2.1,-6]}><boxGeometry args={[12,4.4,.2]}/><meshStandardMaterial color="#b4b1a5"/></mesh>
+  <mesh position={[-6,2.1,0]}><boxGeometry args={[.2,4.4,12]}/><meshStandardMaterial color="#a5a69b"/></mesh>
+  <mesh position={[6,2.1,0]}><boxGeometry args={[.2,4.4,12]}/><meshStandardMaterial color="#a5a69b"/></mesh>
+  <mesh position={[0,4.35,0]}><boxGeometry args={[12,.18,12]}/><meshStandardMaterial color="#343b38"/></mesh>
+  {[-3.8,0,3.8].map((x,i)=><group key={"window"+i} position={[x,2.5,-5.87]}><mesh><boxGeometry args={[2.3,1.65,.05]}/><meshStandardMaterial color="#304653" metalness={.2} roughness={.25}/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[.08,1.65,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[2.3,.08,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh></group>)}
+  <group position={[0,0,-2.1]}>
+   <mesh position={[0,.82,0]} castShadow><boxGeometry args={[3.8,.16,1.15]}/><meshStandardMaterial color="#75543b" roughness={.7}/></mesh>
+   {[-1.65,1.65].map(x=><mesh key={x} position={[x,.4,0]}><boxGeometry args={[.12,.8,.95]}/><meshStandardMaterial color="#393c39"/></mesh>)}
+   <mesh position={[0,1.08,-.28]}><boxGeometry args={[1.35,.08,.7]}/><meshStandardMaterial color="#202a2c"/></mesh>
+   <mesh position={[0,1.48,-.28]}><boxGeometry args={[1.15,.72,.06]}/><meshStandardMaterial color="#141b1d" metalness={.3}/></mesh>
+   <mesh position={[0,1.48,-.235]}><boxGeometry args={[1.04,.6,.025]}/><meshStandardMaterial color="#536b70" emissive="#24383c" emissiveIntensity={.35}/></mesh>
+   <mesh position={[1.2,1.17,.2]}><cylinderGeometry args={[.06,.06,.08,16]}/><meshStandardMaterial color="#b8b5a8" metalness={.7}/></mesh>
+  </group>
+  {[-3.8,3.8].map((x,i)=><group key={"seat"+i} position={[x,0,1.3]}><mesh position={[0,.55,0]} castShadow><boxGeometry args={[1.35,.18,1.15]}/><meshStandardMaterial color={i?"#59645e":"#5b5147"}/></mesh><mesh position={[0,1.12,-.42]}><boxGeometry args={[1.35,1.05,.18]}/><meshStandardMaterial color={i?"#59645e":"#5b5147"}/></mesh><mesh position={[-.48,.27,0]}><boxGeometry args={[.12,.55,.12]}/><meshStandardMaterial color="#343936"/></mesh><mesh position={[.48,.27,0]}><boxGeometry args={[.12,.55,.12]}/><meshStandardMaterial color="#343936"/></mesh></group>)}
+  <group position={[-4.8,0,-3.8]}>{[0,1,2].map(i=><mesh key={i} position={[0,.8+i*.85,0]}><boxGeometry args={[.65,.08,.9]}/><meshStandardMaterial color="#614a36"/></mesh>)}</group>
+  <mesh position={[0,4.18,0]}><boxGeometry args={[1.1,.08,1.1]}/><meshStandardMaterial color="#d8d0b9" emissive="#c4b995" emissiveIntensity={.6}/></mesh>
+  <Person refGroup={person} walkRef={walk}/>
+  <ContactShadows position={[0,-.1,0]} opacity={.3} scale={8} blur={2} far={3}/>
+ </>;
+}
 export default function App(){
- const [started,setStarted]=useState(false),[nearby,setNearby]=useState(""),[panel,setPanel]=useState(""),[mapOpen,setMapOpen]=useState(false),[stick,setStick]=useState({x:0,y:0});
+ const [started,setStarted]=useState(false),[nearby,setNearby]=useState(""),[panel,setPanel]=useState(""),[interiorId,setInteriorId]=useState(""),[mapOpen,setMapOpen]=useState(false),[stick,setStick]=useState({x:0,y:0});
  const keysRef=useRef({}),cameraYaw=useRef(0),cameraPitch=useRef(0),drag=useRef(null),touchStart=useRef(null),stickRef=useRef(null);
  const active=destinations.find(d=>d.id===nearby),data=content[panel];
- const openPanel=id=>{setPanel(id);setNearby(id)};
+ const openPanel=id=>{setPanel(id);setNearby(id);setInteriorId(id)};
  useEffect(()=>{const map={ArrowUp:"forward",w:"forward",ArrowDown:"back",s:"back",ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"};const down=e=>{if(map[e.key]){keysRef.current[map[e.key]]=true;e.preventDefault()}if((e.key==="e"||e.key==="Enter")&&active)openPanel(active.id);if(e.key==="Escape")setPanel("")};const up=e=>{if(map[e.key])keysRef.current[map[e.key]]=false};window.addEventListener("keydown",down);window.addEventListener("keyup",up);return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up)}},[nearby]);
  const pointerDown=e=>{if(e.target.closest("button,a,.mobile-controls"))return;drag.current={x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)};
  const pointerMove=e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x,dy=e.clientY-drag.current.y;cameraYaw.current-=dx*.004;cameraPitch.current=THREE.MathUtils.clamp(cameraPitch.current-dy*.003,-.45,.45);drag.current={x:e.clientX,y:e.clientY}};
@@ -124,7 +164,7 @@ export default function App(){
  const releaseStick=()=>{setStick({x:0,y:0});keysRef.current.forward=keysRef.current.back=keysRef.current.left=keysRef.current.right=false};
  const pointerUp=()=>{drag.current=null};
  return <main className="game-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-  <Canvas shadows camera={{position:[0,3,8],fov:55}} dpr={[1,1.75]} gl={{antialias:true,alpha:false}}><Suspense fallback={null}><World started={started} keysRef={keysRef} cameraYaw={cameraYaw} cameraPitch={cameraPitch} setNearby={setNearby} onOpen={openPanel}/></Suspense></Canvas>
+  <Canvas shadows camera={{position:[0,3,8],fov:55}} dpr={[1,1.75]} gl={{antialias:true,alpha:false}}><Suspense fallback={null}>{interiorId?<InteriorWorld keysRef={keysRef} cameraYaw={cameraYaw} cameraPitch={cameraPitch} roomId={interiorId}/>:<World started={started} keysRef={keysRef} cameraYaw={cameraYaw} cameraPitch={cameraPitch} setNearby={setNearby} onOpen={openPanel}/>}</Suspense></Canvas>
   <div className="world-grain"/><header className="game-header"><a className="game-brand" href="#" onClick={e=>{e.preventDefault();setStarted(false);setPanel("")}}><span className="game-mark">U.</span><span>UUCC<small>UNIVERSAL UTILITY & COMPUTING COMPANY</small></span></a><div className="game-header-right"><span className="world-status"><i/> EXPLORE THE CITY</span><button className="hud-button" onClick={()=>setMapOpen(v=>!v)}>LOCATIONS <b>⌖</b></button></div></header>
   <div className="game-title"><span>UNIVERSAL UTILITY & COMPUTING COMPANY</span><h1>A place to<br/><em>explore ideas.</em></h1><p>Walk the streets. Discover our work, our people and what we can build together.</p></div>
   <div className="game-footer"><span>W A S D / ARROWS · WALK</span><span>DRAG MOUSE · LOOK AROUND</span><span>E · EXPLORE</span></div>
@@ -132,7 +172,7 @@ export default function App(){
   {!started&&<div className="start-screen"><div className="start-card"><div className="start-kicker"><i/> UUCC / INTERACTIVE EXPERIENCE</div><div className="start-logo">U<span>.</span></div><h2>Explore UUCC<br/>at your <em>own pace.</em></h2><p>Walk through our digital neighbourhood and discover what happens at every stop.</p><button className="start-button" onClick={()=>setStarted(true)}>ENTER THE STREETS <span>↗</span></button><small>MOBILE: LEFT JOYSTICK TO WALK · DRAG RIGHT SIDE TO LOOK</small></div></div>}
   {started&&active&&!panel&&<button className="nearby-prompt" onClick={()=>openPanel(active.id)}><small>YOU ARE NEAR</small><strong>{active.name}</strong><span>PRESS E OR CLICK TO EXPLORE ↗</span></button>}
   {mapOpen&&<div className="map-panel"><div className="panel-top"><span>PLACES TO DISCOVER</span><button onClick={()=>setMapOpen(false)}>×</button></div><h3>Where would you like to go?</h3>{destinations.map(d=><button key={d.id} className="map-destination" onClick={()=>{setMapOpen(false);openPanel(d.id)}}><span>{d.number}</span><strong>{d.name}</strong><b>↗</b></button>)}</div>}
-  {panel&&data&&<div className="content-overlay"><div className="content-panel"><div className="panel-top"><span>BUILDING INTERIOR&nbsp; / &nbsp;{data.kicker}</span><button onClick={()=>setPanel("")}>×</button></div><h2>{data.title}</h2><p className="panel-intro">{data.intro}</p><div className="panel-items">{data.items.map(([t,d],i)=><article key={t}><span>0{i+1}</span><div><h3>{t}</h3><p>{d}</p></div></article>)}</div>{data.note&&<p className="panel-note">{data.note}</p>}{data.link&&<a className="panel-cta" href={data.link} target="_blank" rel="noreferrer">{panel==="portal"?"OPEN CLIENT PORTAL ↗":panel==="contact"?"MESSAGE UUCC ON WHATSAPP ↗":"OPEN LINK ↗"}</a>}{panel==="contact"&&<a className="panel-cta" href="mailto:argonbhujel1@gmail.com?subject=Project%20enquiry%20for%20UUCC">EMAIL THE UUCC TEAM ↗</a>}<div className="panel-bottom"><span>UUCC · UNIVERSAL UTILITY & COMPUTING COMPANY</span><button onClick={()=>setPanel("")}>BACK TO THE STREET ↗</button></div></div></div>}
+  {panel&&data&&<div className="content-overlay"><div className="content-panel"><div className="panel-top"><span>3D BUILDING INTERIOR&nbsp; / &nbsp;{data.kicker}</span><button onClick={()=>{setPanel("");setInteriorId("")}}>×</button></div><h2>{data.title}</h2><p className="panel-intro">{data.intro}</p><div className="panel-items">{data.items.map(([t,d],i)=><article key={t}><span>0{i+1}</span><div><h3>{t}</h3><p>{d}</p></div></article>)}</div>{data.note&&<p className="panel-note">{data.note}</p>}{data.link&&<a className="panel-cta" href={data.link} target="_blank" rel="noreferrer">{panel==="portal"?"OPEN CLIENT PORTAL ↗":panel==="contact"?"MESSAGE UUCC ON WHATSAPP ↗":"OPEN LINK ↗"}</a>}{panel==="contact"&&<a className="panel-cta" href="mailto:argonbhujel1@gmail.com?subject=Project%20enquiry%20for%20UUCC">EMAIL THE UUCC TEAM ↗</a>}<div className="panel-bottom"><span>UUCC · UNIVERSAL UTILITY & COMPUTING COMPANY</span><button onClick={()=>{setPanel("");setInteriorId("")}}>EXIT BUILDING · BACK TO STREET ↗</button></div></div></div>}
   <a className="admin-link" href="https://admin.uucc.org.np/" target="_blank" rel="noreferrer">ADMIN ↗</a>
  </main>
 }
