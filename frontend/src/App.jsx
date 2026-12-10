@@ -136,7 +136,7 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
  const roomNames=roomId==="services"?["Web & Software","Infrastructure","Design Studio","Consulting"]:roomId==="team"?["Leadership","Engineering","Design","Operations"]:roomId==="projects"?["Featured Projects","Business Platforms","Digital Commerce","Infrastructure"]:roomId==="company"?["Company Overview","Mission & Vision","Core Values","Why UUCC"]:["Department One","Department Two","Department Three","Department Four"];
  const items=info.items||[];
  const spots=items.slice(0,8).map((item,i)=>{const room=Math.floor(i/2),slot=i%2,rx=room%2===0?-4.5:4.5,rz=room<2?-4.5:4.5;return {title:item[0],detail:item[1],room,position:[rx+(slot===0?-1.1:1.1),0,rz]};});
- const rooms=roomNames.map((name,i)=>({name,x:i%2===0?-4.5:4.5,z:i<2?-4.5:4.5,index:i}));
+ const rooms=roomNames.map((name,i)=>({name,x:i%2===0?-4.5:4.5,z:i<2?-2.5:-6.5}));
  useFrame(({camera},delta)=>{
   if(!person.current)return;
   const dt=Math.min(delta,.04),p=person.current.position,k=keysRef.current||{};
@@ -161,6 +161,11 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
   <mesh position={[-9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   <mesh position={[9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   <mesh position={[0,4.35,0]}><boxGeometry args={[18,.18,18]}/><meshStandardMaterial color="#343b38"/></mesh>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.105,6.2]}><planeGeometry args={[17.8,5.4]}/><meshStandardMaterial color="#a39c8d"/></mesh>
+  {[-6.8,-2.2,2.2,6.8].map(x=><mesh key={"foyer"+x} position={[x,2.1,2.2]}><boxGeometry args={[4.4,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
+  <mesh position={[-8.9,2.1,6.2]}><boxGeometry args={[.18,4.2,5.6]}/><meshStandardMaterial color="#a5a69b"/></mesh>
+  <mesh position={[8.9,2.1,6.2]}><boxGeometry args={[.18,4.2,5.6]}/><meshStandardMaterial color="#a5a69b"/></mesh>
+  <mesh position={[0,2.1,9]}><boxGeometry args={[18,4.2,.18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   {[-6.8,-2.2].map(z=><mesh key={"vwall"+z} position={[0,2.1,z]}><boxGeometry args={[.16,4.2,4.4]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
   {[2.2,6.8].map(z=><mesh key={"vwall"+z} position={[0,2.1,z]}><boxGeometry args={[.16,4.2,4.4]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
   {[-6.8,-2.2].map(x=><mesh key={"hwall"+x} position={[x,2.1,0]}><boxGeometry args={[4.4,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
@@ -176,8 +181,28 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
    <mesh position={[-2.7,1.1,1.28]}><boxGeometry args={[1.15,.95,.16]}/><meshStandardMaterial color="#59645e"/></mesh>
    <group position={[2.7,0,1.7]}><mesh position={[0,.55,0]}><boxGeometry args={[1.1,.18,1]}/><meshStandardMaterial color="#6b5945"/></mesh><mesh position={[0,1.2,-.38]}><boxGeometry args={[1.1,1.1,.15]}/><meshStandardMaterial color="#6b5945"/></mesh></group>
   </group>)}
+  <group position={[0,0,6.0]}>
+   <mesh position={[0,.62,-.3]} castShadow><boxGeometry args={[4.2,1.15,1]}/><meshStandardMaterial color="#684d38"/></mesh>
+   <mesh position={[0,1.22,-.3]}><boxGeometry args={[4.05,.08,.92]}/><meshStandardMaterial color="#b6a184"/></mesh>
+   <mesh position={[0,1.8,-.65]}><boxGeometry args={[1.7,.9,.07]}/><meshStandardMaterial color="#1d292a"/></mesh>
+   <group position={[0,0,-1.65]}>
+    <mesh position={[0,1.42,0]} castShadow><capsuleGeometry args={[.3,.62,6,10]}/><meshStandardMaterial color="#273a3c"/></mesh>
+    <mesh position={[0,1.98,0]} castShadow><sphereGeometry args={[.22,20,16]}/><meshStandardMaterial color="#b98769"/></mesh>
+    <mesh position={[0,2.2,0]}><sphereGeometry args={[.23,18,12,0,Math.PI*2,0,Math.PI*.48]}/><meshStandardMaterial color="#211c18"/></mesh>
+    <mesh position={[0,1.92,-.2]}><boxGeometry args={[.18,.045,.04]}/><meshStandardMaterial color="#211b17"/></mesh>
+    <Html position={[0,2.65,0]} center distanceFactor={9}><div className="reception-greeting"><b>{roomId==="contact"?"CONTACT RECEPTION":"WELCOME TO UUCC"}</b><span>Hello! How can we help?</span><small>Walk to the desk for assistance.</small></div></Html>
+   </group>
+   <Html position={[0,1.45,.28]} center distanceFactor={8}><div className="reception-desk-label">RECEPTION · {info.kicker}</div></Html>
+  </group>
+  <Html position={[0,3.5,8.6]} center distanceFactor={10}><div className="reception-wall-sign"><b>{roomId==="contact"?"CONTACT & ENQUIRIES":info.title}</b><small>RECEPTION / VISITOR WELCOME</small></div></Html>
   {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
-  <Html position={[0,1.38,4.8]} center distanceFactor={7}><form className="reception-contact-form" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const subject=encodeURIComponent("UUCC project enquiry");const body=encodeURIComponent("Name: "+fd.get("name")+"\\nEmail: "+fd.get("email")+"\\nPhone: "+fd.get("phone")+"\\nProject: "+fd.get("message"));window.location.href="mailto:argonbhujel1@gmail.com?subject="+subject+"&body="+body;}}><b>LEAVE A MESSAGE</b><input name="name" placeholder="Your name" required/><input name="email" type="email" placeholder="Email address" required/><input name="phone" placeholder="Phone (optional)"/><textarea name="message" placeholder="How can UUCC help?" required/><button type="submit">SEND ENQUIRY ↗</button></form></Html>
+  <mesh position={[0,4.18,0]}><boxGeometry args={[1.1,.08,1.1]}/><meshStandardMaterial color="#d8d0b9" emissive="#c4b995" emissiveIntensity={.6}/></mesh>
+  {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
+  <Person refGroup={person} walkRef={walk}/>
+  <ContactShadows position={[0,-.1,0]} opacity={.3} scale={12} blur={2} far={3}/>
+ </>;
+}
+n"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
   <mesh position={[0,4.18,0]}><boxGeometry args={[1.1,.08,1.1]}/><meshStandardMaterial color="#d8d0b9" emissive="#c4b995" emissiveIntensity={.6}/></mesh>
   {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
   <Person refGroup={person} walkRef={walk}/>
