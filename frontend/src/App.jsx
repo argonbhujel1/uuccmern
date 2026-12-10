@@ -144,14 +144,10 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
   <mesh position={[-9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   <mesh position={[9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   <mesh position={[0,4.35,0]}><boxGeometry args={[18,.18,18]}/><meshStandardMaterial color="#343b38"/></mesh>
-  <mesh position={[-4.5,2.1,-4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[-4.5,2.1,4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[4.5,2.1,-4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[4.5,2.1,4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[-4.5,2.1,-4.5]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[4.5,2.1,-4.5]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[-4.5,2.1,4.5]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[4.5,2.1,4.5]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[0,2.1,-4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[0,2.1,4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[-4.5,2.1,0]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[4.5,2.1,0]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
   {[-5.8,0,5.8].map((x,i)=><group key={"window"+i} position={[x,2.5,-8.87]}><mesh><boxGeometry args={[2.3,1.65,.05]}/><meshStandardMaterial color="#304653" metalness={.2} roughness={.25}/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[.08,1.65,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[2.3,.08,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh></group>)}
   {rooms.map(room=><group key={"room"+room.index} position={[room.x,0,room.z]}>
    <mesh position={[0,.012,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[8.8,8.8]}/><meshStandardMaterial color={["#89877b","#7d8983","#85818a","#8a8175"][room.index]} roughness={.95}/></mesh>
