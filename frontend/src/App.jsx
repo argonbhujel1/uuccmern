@@ -110,6 +110,22 @@ function World({started,keysRef,cameraYaw,cameraPitch,setNearby,onOpen}){
    <mesh position={[0,.02,5.3]} onClick={()=>onOpen(d.id)}><boxGeometry args={[10,.08,2]}/><meshBasicMaterial transparent opacity={0}/></mesh>
   </group>)}
   {Array.from({length:26},(_,i)=>{const x=((i*17)%78)-39,z=((i*29)%86)-43;return <group key={"lamp"+i} position={[x,0,z]}><mesh position={[0,2.6,0]}><cylinderGeometry args={[.055,.08,5.2,8]}/><meshStandardMaterial color="#353a37" metalness={.55}/></mesh><mesh position={[0,5.15,0]}><boxGeometry args={[.5,.12,.2]}/><meshStandardMaterial color="#c6c1a8" emissive="#b9b294" emissiveIntensity={.45}/></mesh></group>})}
+  <group position={[0,0,5.9]}>
+   <mesh position={[0,.62,-1.1]} castShadow><boxGeometry args={[3.5,1.2,1.05]}/><meshStandardMaterial color="#684d38" roughness={.72}/></mesh>
+   <mesh position={[0,1.25,-1.1]}><boxGeometry args={[3.2,.08,.9]}/><meshStandardMaterial color="#b6a184"/></mesh>
+   <mesh position={[0,1.78,-1.38]}><boxGeometry args={[1.8,.9,.07]}/><meshStandardMaterial color="#1d292a" emissive="#253b3b" emissiveIntensity={.18}/></mesh>
+   <mesh position={[0,1.78,-1.33]}><boxGeometry args={[1.6,.7,.025]}/><meshStandardMaterial color="#647e7b" emissive="#344d4a" emissiveIntensity={.3}/></mesh>
+   <mesh position={[-1.05,1.38,-1.05]}><cylinderGeometry args={[.06,.06,.08,16]}/><meshStandardMaterial color="#c7b68f" metalness={.6}/></mesh>
+   <group position={[0,0,-2.35]}>
+    <mesh position={[0,1.43,0]} castShadow><capsuleGeometry args={[.3,.62,6,10]}/><meshStandardMaterial color="#273a3c"/></mesh>
+    <mesh position={[0,1.98,0]} castShadow><sphereGeometry args={[.22,20,16]}/><meshStandardMaterial color="#b98769"/></mesh>
+    <mesh position={[0,2.2,0]}><sphereGeometry args={[.23,18,12,0,Math.PI*2,0,Math.PI*.48]}/><meshStandardMaterial color="#211c18"/></mesh>
+    <mesh position={[0,1.92,-.2]}><boxGeometry args={[.18,.045,.04]}/><meshStandardMaterial color="#211b17"/></mesh>
+    <mesh position={[0,1.08,-.01]}><boxGeometry args={[.08,.08,.08]}/><meshStandardMaterial color="#c6b68e" metalness={.6}/></mesh>
+    <Html position={[0,2.65,0]} center distanceFactor={9}><div className="reception-greeting"><b>WELCOME TO UUCC</b><span>Hello! I’m the receptionist.</span><small>Walk to the desk to get directions.</small></div></Html>
+   </group>
+   <Html position={[0,1.45,-.55]} center distanceFactor={8}><div className="reception-desk-label">RECEPTION · INFORMATION</div></Html>
+  </group>
   <Person refGroup={person} walkRef={walk}/>
   <ContactShadows position={[0,-.13,0]} opacity={.32} scale={9} blur={2.5} far={4}/>
  </>
@@ -117,7 +133,7 @@ function World({started,keysRef,cameraYaw,cameraPitch,setNearby,onOpen}){
 function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
  const person=useRef(), walk=useRef({legs:[],arms:[]}), cam=useRef(new THREE.Vector3(0,3,9)), velocity=useRef(new THREE.Vector3()), lastSpot=useRef("");
  const info=content[roomId]||content.company;
- const roomNames=roomId==="services"?["Web & Software","Infrastructure","Design Studio","Consulting"]:roomId==="team"?["Leadership","Engineering","Design","Operations"]:roomId==="projects"?["Featured Projects","Business Platforms","Digital Commerce","Infrastructure"]:roomId==="company"?["Reception","Mission & Vision","Core Values","Why UUCC"]:["Department One","Department Two","Department Three","Department Four"];
+ const roomNames=roomId==="services"?["Web & Software","Infrastructure","Design Studio","Consulting"]:roomId==="team"?["Leadership","Engineering","Design","Operations"]:roomId==="projects"?["Featured Projects","Business Platforms","Digital Commerce","Infrastructure"]:roomId==="company"?["Company Overview","Mission & Vision","Core Values","Why UUCC"]:["Department One","Department Two","Department Three","Department Four"];
  const items=info.items||[];
  const spots=items.slice(0,8).map((item,i)=>{const room=Math.floor(i/2),slot=i%2,rx=room%2===0?-4.5:4.5,rz=room<2?-4.5:4.5;return {title:item[0],detail:item[1],room,position:[rx+(slot===0?-1.1:1.1),0,rz]};});
  const rooms=roomNames.map((name,i)=>({name,x:i%2===0?-4.5:4.5,z:i<2?-4.5:4.5,index:i}));
@@ -144,10 +160,10 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
   <mesh position={[-9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   <mesh position={[9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   <mesh position={[0,4.35,0]}><boxGeometry args={[18,.18,18]}/><meshStandardMaterial color="#343b38"/></mesh>
-  <mesh position={[0,2.1,-4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[0,2.1,4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[-4.5,2.1,0]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
-  <mesh position={[4.5,2.1,0]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  {[-6.8,-2.2].map(z=><mesh key={"vwall"+z} position={[0,2.1,z]}><boxGeometry args={[.16,4.2,4.4]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
+  {[2.2,6.8].map(z=><mesh key={"vwall"+z} position={[0,2.1,z]}><boxGeometry args={[.16,4.2,4.4]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
+  {[-6.8,-2.2].map(x=><mesh key={"hwall"+x} position={[x,2.1,0]}><boxGeometry args={[4.4,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
+  {[2.2,6.8].map(x=><mesh key={"hwall"+x} position={[x,2.1,0]}><boxGeometry args={[4.4,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
   {[-5.8,0,5.8].map((x,i)=><group key={"window"+i} position={[x,2.5,-8.87]}><mesh><boxGeometry args={[2.3,1.65,.05]}/><meshStandardMaterial color="#304653" metalness={.2} roughness={.25}/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[.08,1.65,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[2.3,.08,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh></group>)}
   {rooms.map(room=><group key={"room"+room.index} position={[room.x,0,room.z]}>
    <mesh position={[0,.012,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[8.8,8.8]}/><meshStandardMaterial color={["#89877b","#7d8983","#85818a","#8a8175"][room.index]} roughness={.95}/></mesh>
@@ -160,6 +176,7 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
    <group position={[2.7,0,1.7]}><mesh position={[0,.55,0]}><boxGeometry args={[1.1,.18,1]}/><meshStandardMaterial color="#6b5945"/></mesh><mesh position={[0,1.2,-.38]}><boxGeometry args={[1.1,1.1,.15]}/><meshStandardMaterial color="#6b5945"/></mesh></group>
   </group>)}
   {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
+  <Html position={[0,1.38,-.65]} center distanceFactor={7}><form className="reception-contact-form" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const subject=encodeURIComponent("UUCC project enquiry");const body=encodeURIComponent("Name: "+fd.get("name")+"\\nEmail: "+fd.get("email")+"\\nPhone: "+fd.get("phone")+"\\nProject: "+fd.get("message"));window.location.href="mailto:argonbhujel1@gmail.com?subject="+subject+"&body="+body;}}><b>LEAVE A MESSAGE</b><input name="name" placeholder="Your name" required/><input name="email" type="email" placeholder="Email address" required/><input name="phone" placeholder="Phone (optional)"/><textarea name="message" placeholder="How can UUCC help?" required/><button type="submit">SEND ENQUIRY ↗</button></form></Html>
   <mesh position={[0,4.18,0]}><boxGeometry args={[1.1,.08,1.1]}/><meshStandardMaterial color="#d8d0b9" emissive="#c4b995" emissiveIntensity={.6}/></mesh>
   {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
   <Person refGroup={person} walkRef={walk}/>
@@ -186,7 +203,7 @@ export default function App(){
   {!started&&<div className="start-screen"><div className="start-card"><div className="start-kicker"><i/> UUCC / INTERACTIVE EXPERIENCE</div><div className="start-logo">U<span>.</span></div><h2>Explore UUCC<br/>at your <em>own pace.</em></h2><p>Walk through our digital neighbourhood and discover what happens at every stop.</p><button className="start-button" onClick={()=>setStarted(true)}>ENTER THE STREETS <span>↗</span></button><small>MOBILE: LEFT JOYSTICK TO WALK · DRAG RIGHT SIDE TO LOOK</small></div></div>}
   {started&&!interiorId&&active&&!panel&&<button className="nearby-prompt" onClick={()=>openPanel(active.id)}><small>YOU ARE NEAR</small><strong>{active.name}</strong><span>PRESS E OR CLICK TO EXPLORE ↗</span></button>}
   {mapOpen&&!interiorId&&<div className="map-panel"><div className="panel-top"><span>PLACES TO DISCOVER</span><button onClick={()=>setMapOpen(false)}>×</button></div><h3>Where would you like to go?</h3>{destinations.map(d=><button key={d.id} className="map-destination" onClick={()=>{setMapOpen(false);openPanel(d.id)}}><span>{d.number}</span><strong>{d.name}</strong><b>↗</b></button>)}</div>}
-  {interiorId&&<div className="interior-hud"><div className="interior-hud-top"><span>INSIDE / {content[interiorId]?.kicker||interiorId.toUpperCase()}</span><button onClick={()=>{setInteriorId("");setInteriorSpot(null);setInspectedSpot(null)}}>EXIT BUILDING ↗</button></div><p>Keep walking to explore the room. Approach a numbered station and press E / INSPECT to reveal its details.</p>{interiorSpot&&!inspectedSpot&&<button className="inspect-prompt" onClick={()=>setInspectedSpot(interiorSpot)}>NEARBY: {interiorSpot.title} · INSPECT ↗</button>}{inspectedSpot&&<div className="inspect-detail"><small>DETAIL / {String(inspectedSpot.index+1).padStart(2,"0")}</small><h3>{inspectedSpot.title}</h3><p>{inspectedSpot.detail}</p><button onClick={()=>setInspectedSpot(null)}>CLOSE DETAIL</button></div>}</div>}
+  {interiorId&&<div className="interior-hud"><div className="interior-hud-top"><span>INSIDE / {content[interiorId]?.kicker||interiorId.toUpperCase()}</span><button onClick={()=>{setInteriorId("");setInteriorSpot(null);setInspectedSpot(null)}}>EXIT BUILDING ↗</button></div><p>The receptionist welcomes you at the entrance. Walk around the reception desk, then use the open doorways to visit each department. Approach a station and press E / INSPECT.</p>{interiorSpot&&!inspectedSpot&&<button className="inspect-prompt" onClick={()=>setInspectedSpot(interiorSpot)}>NEARBY: {interiorSpot.title} · INSPECT ↗</button>}{inspectedSpot&&<div className="inspect-detail"><small>DETAIL / {String(inspectedSpot.index+1).padStart(2,"0")}</small><h3>{inspectedSpot.title}</h3><p>{inspectedSpot.detail}</p><button onClick={()=>setInspectedSpot(null)}>CLOSE DETAIL</button></div>}</div>}
   <a className="admin-link" href="https://admin.uucc.org.np/" target="_blank" rel="noreferrer">ADMIN ↗</a>
  </main>
 }
