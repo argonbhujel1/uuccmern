@@ -25,3 +25,14 @@
 
 .reception-nameplate{width:160px;padding:7px 9px;background:#1d2928;border:1px solid #d5c49d;color:#f5f0e4;text-align:center;box-shadow:0 3px 8px #0005;font-family:Manrope,sans-serif}.reception-nameplate b,.reception-nameplate small,.reception-nameplate span{display:block}.reception-nameplate b{font-size:10px;letter-spacing:.12em}.reception-nameplate small{font:8px var(--mono);color:#d8c49f;margin-top:4px}.reception-nameplate span{font:7px var(--mono);color:#aeb9b0;margin-top:3px}.chat-detail{width:min(340px,calc(100vw - 34px));padding:14px;background:rgba(24,34,31,.97);border:1px solid rgba(216,196,159,.65);box-shadow:0 16px 40px #0006;color:#f5f0e4}.chat-heading{display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid #ffffff22}.chat-avatar{width:34px;height:34px;display:grid;place-items:center;border:1px solid #d8c49f;color:#d8c49f;font-weight:700}.chat-heading b,.chat-heading small{display:block}.chat-heading b{font-size:12px}.chat-heading small{font-size:9px;color:#b6beb7;margin-top:3px}.chat-bubble{margin:13px 0;padding:11px;background:#35423d;border-radius:3px 12px 12px 12px}.chat-bubble small{font:8px var(--mono);letter-spacing:.1em;color:#d8c49f}.chat-bubble p{font-size:12px;line-height:1.55;margin:6px 0 0;color:#f5f0e4}.chat-options{display:flex;flex-wrap:wrap;gap:6px}.chat-options button{padding:7px 9px;background:#e0d0aa;color:#26332f;border:0;font:9px var(--mono);cursor:pointer}.chat-options button:last-child{background:transparent;color:#d8c49f;border:1px solid #d8c49f}
 @media(max-width:760px){.chat-detail{width:min(300px,calc(100vw - 28px));padding:11px}.chat-bubble p{font-size:11px}.chat-options button{font-size:8px}}
+
+/* Team floor: portraits are fixed in wall frames and names sit on each workstation */
+.team-portrait-frame{width:88px;height:104px;background:#d7d0bd;border:4px solid #d5c49d;box-shadow:0 3px 12px #0007;overflow:hidden;display:grid;place-items:center;color:#26332f;font:700 25px Manrope,sans-serif}
+.team-portrait-frame img{width:100%;height:100%;object-fit:cover;display:block}
+.team-portrait-frame span{width:100%;height:100%;place-items:center;background:linear-gradient(145deg,#c7c1b0,#78847b);font-size:23px}
+.team-desk-name{width:132px;padding:4px 6px;background:#1d2928;border:1px solid #d5c49d;color:#f5f0e4;text-align:center;box-shadow:0 2px 6px #0005;font-family:Manrope,sans-serif}
+.team-desk-name b,.team-desk-name small{display:block}
+.team-desk-name b{font-size:9px;letter-spacing:.02em;white-space:nowrap}
+.team-desk-name small{font-size:7px;line-height:1.35;color:#ddc99f;margin-top:2px}
+.team-room-wall-title{padding:8px 18px;background:#202a27;border:1px solid #d5c49d;color:#e7dcc2;font:10px var(--mono);letter-spacing:.18em}
+@media(max-width:760px){.team-portrait-frame{width:68px;height:82px}.team-desk-name{width:112px}.team-desk-name b{font-size:8px}.team-desk-name small{font-size:6px}}
