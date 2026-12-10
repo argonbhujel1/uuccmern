@@ -131,7 +131,7 @@ function World({started,keysRef,cameraYaw,cameraPitch,setNearby,onOpen}){
  </>
 }
 function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
- const person=useRef(), walk=useRef({legs:[],arms:[]}), cam=useRef(new THREE.Vector3(0,3,9)), velocity=useRef(new THREE.Vector3()), lastSpot=useRef("");
+ const person=useRef(), walk=useRef({legs:[],arms:[]}), cam=useRef(new THREE.Vector3(0,3,9)), velocity=useRef(new THREE.Vector3()), lastSpot=useRef(""), spawned=useRef(false);
  const info=content[roomId]||content.company;
  const roomNames=roomId==="services"?["Web & Software","Infrastructure","Design Studio","Consulting"]:roomId==="team"?["Leadership","Engineering","Design","Operations"]:roomId==="projects"?["Featured Projects","Business Platforms","Digital Commerce","Infrastructure"]:roomId==="company"?["Company Overview","Mission & Vision","Core Values","Why UUCC"]:["Department One","Department Two","Department Three","Department Four"];
  const items=info.items||[];
@@ -140,6 +140,7 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
  useFrame(({camera},delta)=>{
   if(!person.current)return;
   const dt=Math.min(delta,.04),p=person.current.position,k=keysRef.current||{};
+  if(!spawned.current){p.set(0,0,7);spawned.current=true;}
   const forward=(k.forward?1:0)-(k.back?1:0),side=(k.right?1:0)-(k.left?1:0);
   const dir=new THREE.Vector3(side,0,-forward);
   if(dir.lengthSq())dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw.current);
