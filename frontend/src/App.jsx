@@ -76,7 +76,7 @@ function World({ drive, setZone }) {
   const car = useRef();
   const velocity = useRef(0);
   const keys = useRef({ forward: false, back: false, left: false, right: false });
-  const { camera } = useThreeSafe();
+  const { camera } = useThree();
   useEffect(() => {
     const map = { ArrowUp: "forward", w: "forward", ArrowDown: "back", s: "back", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
     const down = (e) => { const k = map[e.key]; if (k) { keys.current[k] = true; e.preventDefault(); } };
