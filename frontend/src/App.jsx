@@ -131,80 +131,75 @@ function World({started,keysRef,cameraYaw,cameraPitch,setNearby,onOpen}){
  </>
 }
 function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
- const person=useRef(), walk=useRef({legs:[],arms:[]}), cam=useRef(new THREE.Vector3(0,3,9)), velocity=useRef(new THREE.Vector3()), lastSpot=useRef(""), spawned=useRef(false);
+ const person=useRef(),walk=useRef({legs:[],arms:[]}),cam=useRef(new THREE.Vector3()),velocity=useRef(new THREE.Vector3()),lastSpot=useRef(-1),spawned=useRef(false);
  const info=content[roomId]||content.company;
- const roomNames=roomId==="services"?["Web & Software","Infrastructure","Design Studio","Consulting"]:roomId==="team"?["Leadership","Engineering","Design","Operations"]:roomId==="projects"?["Featured Projects","Business Platforms","Digital Commerce","Infrastructure"]:roomId==="company"?["Company Overview","Mission & Vision","Core Values","Why UUCC"]:["Department One","Department Two","Department Three","Department Four"];
+ const names=roomId==="services"?["Web & Software","Infrastructure","Design Studio","Consulting"]:roomId==="team"?["Leadership","Engineering","Design","Operations"]:roomId==="projects"?["Featured Projects","Business Platforms","Digital Commerce","Infrastructure"]:roomId==="company"?["Company Overview","Mission & Vision","Core Values","Why UUCC"]:roomId==="contact"?["Contact Team","Phone & WhatsApp","Email Enquiries","Visit UUCC"]:["Department One","Department Two","Department Three","Department Four"];
  const items=info.items||[];
- const spots=items.slice(0,8).map((item,i)=>{const room=Math.floor(i/2),slot=i%2,rx=room%2===0?-4.5:4.5,rz=room<2?-4.5:4.5;return {title:item[0],detail:item[1],room,position:[rx+(slot===0?-1.1:1.1),0,rz]};});
- const rooms=roomNames.map((name,i)=>({name,x:i%2===0?-4.5:4.5,z:i<2?-2.5:-6.5}));
+ const rooms=names.map((name,i)=>({name,x:i%2===0?-4.4:4.4,z:i<2?-3.3:-6.8,index:i}));
+ const spots=items.slice(0,8).map((item,i)=>{const room=Math.floor(i/2),slot=i%2;return {title:item[0],detail:item[1],index:i,position:[rooms[room]?.x+(slot===0?-1.35:1.35),0,rooms[room]?.z]};});
  useFrame(({camera},delta)=>{
   if(!person.current)return;
   const dt=Math.min(delta,.04),p=person.current.position,k=keysRef.current||{};
-  if(!spawned.current){p.set(0,0,7);spawned.current=true;}
+  if(!spawned.current){p.set(0,0,7.2);spawned.current=true;}
   const forward=(k.forward?1:0)-(k.back?1:0),side=(k.right?1:0)-(k.left?1:0);
   const dir=new THREE.Vector3(side,0,-forward);
   if(dir.lengthSq())dir.normalize().applyAxisAngle(new THREE.Vector3(0,1,0),cameraYaw.current);
-  velocity.current.lerp(dir.multiplyScalar(4),1-Math.exp(-8*dt));
+  velocity.current.lerp(dir.multiplyScalar(4.2),1-Math.exp(-9*dt));
   const next=p.clone().addScaledVector(velocity.current,dt);
-  if(Math.abs(next.x)<8.3&&Math.abs(next.z)<8.3)p.copy(next);
-  const close=spots.map((spot,i)=>({...spot,index:i,dist:Math.hypot(p.x-spot.position[0],p.z-spot.position[2])})).sort((a,b)=>a.dist-b.dist)[0]; const active=close&&close.dist<2.6?close:null; if((active?.index??-1)!==lastSpot.current){lastSpot.current=active?.index??-1;onNearbySpot(active?{index:active.index,title:active.title,detail:active.detail}:null);}
+  // Keep the visitor inside the building; the central doorway connects reception to departments.
+  next.x=THREE.MathUtils.clamp(next.x,-8.1,8.1);
+  next.z=THREE.MathUtils.clamp(next.z,-8.1,8.1);
+  p.copy(next);
+  const close=spots.map((spot)=>({...spot,dist:Math.hypot(p.x-spot.position[0],p.z-spot.position[2])})).sort((x,y)=>x.dist-y.dist)[0];
+  const active=close&&close.dist<2.4?close:null;
+  if((active?.index??-1)!==lastSpot.current){lastSpot.current=active?.index??-1;onNearbySpot(active||null);}
   if(velocity.current.length()>.2){person.current.rotation.y=Math.atan2(-velocity.current.x,-velocity.current.z);const phase=performance.now()*.008;walk.current.legs.forEach((o,i)=>{if(o)o.rotation.x=Math.sin(phase+i*Math.PI)*.45});walk.current.arms.forEach((o,i)=>{if(o)o.rotation.x=-Math.sin(phase+i*Math.PI)*.25});}
-  const behind=new THREE.Vector3(Math.sin(cameraYaw.current)*5,2.6+cameraPitch.current*1.5,Math.cos(cameraYaw.current)*5);
-  cam.current.lerp(p.clone().add(behind),1-Math.exp(-4*dt));camera.position.copy(cam.current);camera.lookAt(p.x,p.y+1,p.z);
+  else{walk.current.legs.forEach(o=>{if(o)o.rotation.x=THREE.MathUtils.damp(o.rotation.x,0,8,dt)});walk.current.arms.forEach(o=>{if(o)o.rotation.x=THREE.MathUtils.damp(o.rotation.x,0,8,dt)});}
+  const offset=new THREE.Vector3(Math.sin(cameraYaw.current)*5,2.7+cameraPitch.current*1.3,Math.cos(cameraYaw.current)*5);
+  cam.current.lerp(p.clone().add(offset),1-Math.exp(-4*dt));camera.position.copy(cam.current);camera.lookAt(p.x,p.y+1.1,p.z);
  });
- const office=roomId==="company"||roomId==="team"||roomId==="contact";
  return <>
-  <color attach="background" args={["#222a28"]}/><fog attach="fog" args={["#222a28",18,32]}/>
-  <ambientLight intensity={1.1}/><hemisphereLight args={["#d9e2dc","#343a35",1.1]}/><directionalLight position={[-4,8,5]} intensity={2.1} castShadow/>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.12,0]} receiveShadow><planeGeometry args={[18,18]}/><meshStandardMaterial color="#77766d" roughness={.9}/></mesh>
-  <mesh position={[0,2.1,-9]}><boxGeometry args={[18,4.4,.2]}/><meshStandardMaterial color="#b4b1a5"/></mesh>
-  <mesh position={[-9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
-  <mesh position={[9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
+  <color attach="background" args={["#222a28"]}/><fog attach="fog" args={["#222a28",22,38]}/>
+  <ambientLight intensity={1.25}/><hemisphereLight args={["#d9e2dc","#343a35",1.15]}/><directionalLight position={[-4,9,5]} intensity={2.1} castShadow/>
+  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.12,0]} receiveShadow><planeGeometry args={[18,18]}/><meshStandardMaterial color="#888579" roughness={.92}/></mesh>
   <mesh position={[0,4.35,0]}><boxGeometry args={[18,.18,18]}/><meshStandardMaterial color="#343b38"/></mesh>
-  <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.105,6.2]}><planeGeometry args={[17.8,5.4]}/><meshStandardMaterial color="#a39c8d"/></mesh>
-  {[-6.8,-2.2,2.2,6.8].map(x=><mesh key={"foyer"+x} position={[x,2.1,2.2]}><boxGeometry args={[4.4,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
-  <mesh position={[-8.9,2.1,6.2]}><boxGeometry args={[.18,4.2,5.6]}/><meshStandardMaterial color="#a5a69b"/></mesh>
-  <mesh position={[8.9,2.1,6.2]}><boxGeometry args={[.18,4.2,5.6]}/><meshStandardMaterial color="#a5a69b"/></mesh>
-  <mesh position={[0,2.1,9]}><boxGeometry args={[18,4.2,.18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
-  {[-6.8,-2.2].map(z=><mesh key={"vwall"+z} position={[0,2.1,z]}><boxGeometry args={[.16,4.2,4.4]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
-  {[2.2,6.8].map(z=><mesh key={"vwall"+z} position={[0,2.1,z]}><boxGeometry args={[.16,4.2,4.4]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
-  {[-6.8,-2.2].map(x=><mesh key={"hwall"+x} position={[x,2.1,0]}><boxGeometry args={[4.4,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
-  {[2.2,6.8].map(x=><mesh key={"hwall"+x} position={[x,2.1,0]}><boxGeometry args={[4.4,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>)}
-  {[-5.8,0,5.8].map((x,i)=><group key={"window"+i} position={[x,2.5,-8.87]}><mesh><boxGeometry args={[2.3,1.65,.05]}/><meshStandardMaterial color="#304653" metalness={.2} roughness={.25}/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[.08,1.65,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[2.3,.08,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh></group>)}
-  {rooms.map(room=><group key={"room"+room.index} position={[room.x,0,room.z]}>
-   <mesh position={[0,.012,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[8.8,8.8]}/><meshStandardMaterial color={["#89877b","#7d8983","#85818a","#8a8175"][room.index]} roughness={.95}/></mesh>
-   <Html position={[0,3.35,0]} center distanceFactor={12}><div className="department-room-sign"><b>{room.name}</b><small>UUCC / DEPARTMENT {String(room.index+1).padStart(2,"0")}</small></div></Html>
-   <mesh position={[0,.85,-2.6]} castShadow><boxGeometry args={[2.6,.12,1.1]}/><meshStandardMaterial color="#75543b"/></mesh>
-   <mesh position={[0,1.35,-2.95]}><boxGeometry args={[1.2,.72,.06]}/><meshStandardMaterial color="#1c292b" emissive="#24383c" emissiveIntensity={.2}/></mesh>
-   {[-.9,.9].map(x=><mesh key={x} position={[x,.42,-2.6]}><boxGeometry args={[.12,.8,.95]}/><meshStandardMaterial color="#383d39"/></mesh>)}
-   <mesh position={[-2.7,.55,1.7]}><boxGeometry args={[1.15,.18,1.05]}/><meshStandardMaterial color="#59645e"/></mesh>
-   <mesh position={[-2.7,1.1,1.28]}><boxGeometry args={[1.15,.95,.16]}/><meshStandardMaterial color="#59645e"/></mesh>
-   <group position={[2.7,0,1.7]}><mesh position={[0,.55,0]}><boxGeometry args={[1.1,.18,1]}/><meshStandardMaterial color="#6b5945"/></mesh><mesh position={[0,1.2,-.38]}><boxGeometry args={[1.1,1.1,.15]}/><meshStandardMaterial color="#6b5945"/></mesh></group>
-  </group>)}
-  <group position={[0,0,6.0]}>
-   <mesh position={[0,.62,-.3]} castShadow><boxGeometry args={[4.2,1.15,1]}/><meshStandardMaterial color="#684d38"/></mesh>
-   <mesh position={[0,1.22,-.3]}><boxGeometry args={[4.05,.08,.92]}/><meshStandardMaterial color="#b6a184"/></mesh>
-   <mesh position={[0,1.8,-.65]}><boxGeometry args={[1.7,.9,.07]}/><meshStandardMaterial color="#1d292a"/></mesh>
-   <group position={[0,0,-1.65]}>
+  <mesh position={[0,2.1,-9]}><boxGeometry args={[18,4.2,.2]}/><meshStandardMaterial color="#b4b1a5"/></mesh>
+  <mesh position={[-9,2.1,0]}><boxGeometry args={[.2,4.2,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
+  <mesh position={[9,2.1,0]}><boxGeometry args={[.2,4.2,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
+  {/* Reception-to-department wall with a wide central doorway. */}
+  <mesh position={[-5.1,2.1,1.2]}><boxGeometry args={[7.8,4.2,.18]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[5.1,2.1,1.2]}><boxGeometry args={[7.8,4.2,.18]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  {/* Back department divider with a walk-through opening. */}
+  <mesh position={[0,2.1,-5.3]}><boxGeometry args={[.16,4.2,5.4]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[-4.5,2.1,-1.6]}><boxGeometry args={[.16,4.2,2.8]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[4.5,2.1,-1.6]}><boxGeometry args={[.16,4.2,2.8]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  {[-5.8,0,5.8].map((x,i)=><group key={"window"+i} position={[x,2.5,-8.87]}><mesh><boxGeometry args={[2.3,1.65,.05]}/><meshStandardMaterial color="#304653" metalness={.2} roughness={.25}/></mesh></group>)}
+  {/* Reception furniture and a dedicated receptionist in every building. */}
+  <group position={[0,0,5.15]}>
+   <mesh position={[0,.62,-.1]} castShadow><boxGeometry args={[4.3,1.15,1.05]}/><meshStandardMaterial color="#684d38" roughness={.72}/></mesh>
+   <mesh position={[0,1.22,-.1]}><boxGeometry args={[4.12,.08,.95]}/><meshStandardMaterial color="#b6a184"/></mesh>
+   <mesh position={[0,1.78,-.5]}><boxGeometry args={[1.6,.9,.07]}/><meshStandardMaterial color="#1d292a" emissive="#253b3b" emissiveIntensity={.18}/></mesh>
+   <group position={[0,0,-1.55]}>
     <mesh position={[0,1.42,0]} castShadow><capsuleGeometry args={[.3,.62,6,10]}/><meshStandardMaterial color="#273a3c"/></mesh>
     <mesh position={[0,1.98,0]} castShadow><sphereGeometry args={[.22,20,16]}/><meshStandardMaterial color="#b98769"/></mesh>
     <mesh position={[0,2.2,0]}><sphereGeometry args={[.23,18,12,0,Math.PI*2,0,Math.PI*.48]}/><meshStandardMaterial color="#211c18"/></mesh>
     <mesh position={[0,1.92,-.2]}><boxGeometry args={[.18,.045,.04]}/><meshStandardMaterial color="#211b17"/></mesh>
-    <Html position={[0,2.65,0]} center distanceFactor={9}><div className="reception-greeting"><b>{roomId==="contact"?"CONTACT RECEPTION":"WELCOME TO UUCC"}</b><span>Hello! How can we help?</span><small>Walk to the desk for assistance.</small></div></Html>
+    <Html position={[0,2.65,0]} center distanceFactor={9}><div className="reception-greeting"><b>{roomId==="contact"?"CONTACT RECEPTION":info.title.toUpperCase()}</b><span>Welcome! How can we help?</span><small>Walk to the desk for assistance.</small></div></Html>
    </group>
-   <Html position={[0,1.45,.28]} center distanceFactor={8}><div className="reception-desk-label">RECEPTION · {info.kicker}</div></Html>
+   <Html position={[0,1.48,.45]} center distanceFactor={8}><div className="reception-desk-label">RECEPTION · {info.kicker}</div></Html>
+   {roomId==="contact"&&<Html position={[0,1.42,-.08]} center distanceFactor={6} transform occlude><form className="reception-contact-form" onSubmit={e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const subject=encodeURIComponent("UUCC project enquiry");const body=encodeURIComponent("Name: "+fd.get("name")+"\nEmail: "+fd.get("email")+"\nPhone: "+fd.get("phone")+"\nProject: "+fd.get("message"));window.location.href="mailto:argonbhujel1@gmail.com?subject="+subject+"&body="+body;}}><b>CONTACT UUCC</b><input name="name" placeholder="Your name" required/><input name="email" type="email" placeholder="Email address" required/><input name="phone" placeholder="Phone (optional)"/><textarea name="message" placeholder="How can UUCC help?" required/><button type="submit">SEND ENQUIRY ↗</button></form></Html>}
   </group>
-  <Html position={[0,3.5,8.6]} center distanceFactor={10}><div className="reception-wall-sign"><b>{roomId==="contact"?"CONTACT & ENQUIRIES":info.title}</b><small>RECEPTION / VISITOR WELCOME</small></div></Html>
-  {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
-  <mesh position={[0,4.18,0]}><boxGeometry args={[1.1,.08,1.1]}/><meshStandardMaterial color="#d8d0b9" emissive="#c4b995" emissiveIntensity={.6}/></mesh>
-  {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
-  <Person refGroup={person} walkRef={walk}/>
-  <ContactShadows position={[0,-.1,0]} opacity={.3} scale={12} blur={2} far={3}/>
- </>;
-}
-n"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
-  <mesh position={[0,4.18,0]}><boxGeometry args={[1.1,.08,1.1]}/><meshStandardMaterial color="#d8d0b9" emissive="#c4b995" emissiveIntensity={.6}/></mesh>
-  {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
+  <Html position={[0,3.55,8.55]} center distanceFactor={10}><div className="reception-wall-sign"><b>{info.title}</b><small>RECEPTION / VISITOR WELCOME</small></div></Html>
+  {rooms.map(room=><group key={room.index} position={[room.x,0,room.z]}>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[0,.015,0]}><planeGeometry args={[8.5,5.8]}/><meshStandardMaterial color={["#89877b","#7d8983","#85818a","#8a8175"][room.index]} roughness={.95}/></mesh>
+   <mesh position={[0,.85,-1.25]} castShadow><boxGeometry args={[2.6,.12,1.1]}/><meshStandardMaterial color="#75543b"/></mesh>
+   <mesh position={[0,1.35,-1.6]}><boxGeometry args={[1.2,.72,.06]}/><meshStandardMaterial color="#1c292b" emissive="#24383c" emissiveIntensity={.2}/></mesh>
+   <mesh position={[-2.7,.55,1.2]}><boxGeometry args={[1.15,.18,1.05]}/><meshStandardMaterial color="#59645e"/></mesh>
+   <mesh position={[-2.7,1.1,.78]}><boxGeometry args={[1.15,.95,.16]}/><meshStandardMaterial color="#59645e"/></mesh>
+   <group position={[2.7,0,1.2]}><mesh position={[0,.55,0]}><boxGeometry args={[1.1,.18,1]}/><meshStandardMaterial color="#6b5945"/></mesh><mesh position={[0,1.2,-.38]}><boxGeometry args={[1.1,1.1,.15]}/><meshStandardMaterial color="#6b5945"/></mesh></group>
+   <Html position={[0,3.15,0]} center distanceFactor={11}><div className="department-room-sign"><b>{room.name}</b><small>UUCC / DEPARTMENT {String(room.index+1).padStart(2,"0")}</small></div></Html>
+  </group>)}
+  {spots.map(spot=><group key={"station"+spot.index} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={spot.index%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(spot.index+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
   <Person refGroup={person} walkRef={walk}/>
   <ContactShadows position={[0,-.1,0]} opacity={.3} scale={12} blur={2} far={3}/>
  </>;
@@ -223,8 +218,8 @@ export default function App(){
  return <main className="game-shell" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
   <Canvas shadows camera={{position:[0,3,8],fov:55}} dpr={[1,1.75]} gl={{antialias:true,alpha:false}}><Suspense fallback={null}>{interiorId?<InteriorWorld keysRef={keysRef} cameraYaw={cameraYaw} cameraPitch={cameraPitch} roomId={interiorId} onNearbySpot={setInteriorSpot}/>:<World started={started} keysRef={keysRef} cameraYaw={cameraYaw} cameraPitch={cameraPitch} setNearby={setNearby} onOpen={openPanel}/>}</Suspense></Canvas>
   <div className="world-grain"/><header className="game-header"><a className="game-brand" href="#" onClick={e=>{e.preventDefault();setStarted(false);setPanel("");setInteriorId("");setInteriorSpot(null);setInspectedSpot(null)}}><span className="game-mark">U.</span><span>UUCC<small>UNIVERSAL UTILITY & COMPUTING COMPANY</small></span></a><div className="game-header-right"><span className="world-status"><i/> EXPLORE THE CITY</span><button className="hud-button" onClick={()=>setMapOpen(v=>!v)}>LOCATIONS <b>⌖</b></button></div></header>
-  <div className="game-title"><span>UNIVERSAL UTILITY & COMPUTING COMPANY</span><h1>A place to<br/><em>explore ideas.</em></h1><p>Walk the streets. Discover our work, our people and what we can build together.</p></div>
-  <div className="game-footer"><span>W A S D / ARROWS · WALK</span><span>DRAG MOUSE · LOOK AROUND</span><span>E · EXPLORE</span></div>
+  {!interiorId&&<div className="game-title"><span>UNIVERSAL UTILITY & COMPUTING COMPANY</span><h1>A place to<br/><em>explore ideas.</em></h1><p>Walk the streets. Discover our work, our people and what we can build together.</p></div>}
+  {!interiorId&&<div className="game-footer"><span>W A S D / ARROWS · WALK</span><span>DRAG MOUSE · LOOK AROUND</span><span>E · EXPLORE</span></div>}
   {started&&<div className="mobile-controls"><div className="move-pad" ref={stickRef} onPointerDown={e=>{e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);moveStick(e)}} onPointerMove={e=>{e.stopPropagation();if(e.buttons)moveStick(e)}} onPointerUp={e=>{e.stopPropagation();releaseStick()}} onPointerCancel={releaseStick}><div className="stick-ring"/><div className="stick-knob" style={{transform: `translate(calc(-50% + ${stick.x}px),calc(-50% + ${stick.y}px))`}}/></div><div className="look-hint">DRAG RIGHT SIDE<br/>TO LOOK AROUND</div><button className="mobile-action" onClick={()=>interiorId?(interiorSpot&&setInspectedSpot(interiorSpot)):active&&openPanel(active.id)}>{interiorId?"INSPECT":"ENTER"}</button></div>}
   {!started&&<div className="start-screen"><div className="start-card"><div className="start-kicker"><i/> UUCC / INTERACTIVE EXPERIENCE</div><div className="start-logo">U<span>.</span></div><h2>Explore UUCC<br/>at your <em>own pace.</em></h2><p>Walk through our digital neighbourhood and discover what happens at every stop.</p><button className="start-button" onClick={()=>setStarted(true)}>ENTER THE STREETS <span>↗</span></button><small>MOBILE: LEFT JOYSTICK TO WALK · DRAG RIGHT SIDE TO LOOK</small></div></div>}
   {started&&!interiorId&&active&&!panel&&<button className="nearby-prompt" onClick={()=>openPanel(active.id)}><small>YOU ARE NEAR</small><strong>{active.name}</strong><span>PRESS E OR CLICK TO EXPLORE ↗</span></button>}
