@@ -87,7 +87,7 @@ function World({started,keysRef,cameraYaw,cameraPitch,setNearby,onOpen}){
    <Building position={[0,0,0]} size={[10,i===0?8:6,8]} tone={["#777a74","#777e7b","#7b7770","#7d7b76","#747d7a"][i]} label={d.name} detail={d.subtitle} onOpen={()=>onOpen(d.id)}/>
    <mesh position={[0,.02,5.3]} onClick={()=>onOpen(d.id)}><boxGeometry args={[10,.08,2]}/><meshBasicMaterial transparent opacity={0}/></mesh>
   </group>)}
-  {Array.from({length:26},(_,i)=>{const x=((i*17)%78)-39,z=((i*29)%86)-43;return <group key={"lamp"+i} position={[x,0,z]}><mesh position={[0,2.6,0]}><cylinderGeometry args={[.055,.08,5.2,8]}/><meshStandardMaterial color="#353a37" metalness:.55/></mesh><mesh position={[0,5.15,0]}><boxGeometry args={[.5,.12,.2]}/><meshStandardMaterial color="#c6c1a8" emissive="#b9b294" emissiveIntensity:.45/></mesh></group>})}
+  {Array.from({length:26},(_,i)=>{const x=((i*17)%78)-39,z=((i*29)%86)-43;return <group key={"lamp"+i} position={[x,0,z]}><mesh position={[0,2.6,0]}><cylinderGeometry args={[.055,.08,5.2,8]}/><meshStandardMaterial color="#353a37" metalness={.55}/></mesh><mesh position={[0,5.15,0]}><boxGeometry args={[.5,.12,.2]}/><meshStandardMaterial color="#c6c1a8" emissive="#b9b294" emissiveIntensity:.45/></mesh></group>})}
   <Person refGroup={person} walkRef={walk}/>
   <ContactShadows position={[0,-.13,0]} opacity={.32} scale={9} blur={2.5} far={4}/>
  </>
