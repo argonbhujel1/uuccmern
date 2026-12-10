@@ -183,7 +183,7 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
    <mesh position={[-1.05,1.31,-.05]}><boxGeometry args={[.28,.12,.22]}/><meshStandardMaterial color="#d5c49d" metalness={.5}/></mesh>
    <mesh position={[1.15,1.32,-.05]}><boxGeometry args={[.2,.16,.18]}/><meshStandardMaterial color="#293c3c"/></mesh>
   </group>
-  {rooms.map(room=><group key={room.index} position={[room.x,0,room.z]}>
+  {roomId!=="team"&&rooms.map(room=><group key={room.index} position={[room.x,0,room.z]}>
    <mesh rotation={[-Math.PI/2,0,0]} position={[0,.015,0]}><planeGeometry args={[8.5,5.8]}/><meshStandardMaterial color={["#89877b","#7d8983","#85818a","#8a8175"][room.index]} roughness={.95}/></mesh>
    <mesh position={[0,.85,-1.25]} castShadow><boxGeometry args={[2.6,.12,1.1]}/><meshStandardMaterial color="#75543b"/></mesh>
    <mesh position={[0,1.35,-1.6]}><boxGeometry args={[1.2,.72,.06]}/><meshStandardMaterial color="#1c292b" emissive="#24383c" emissiveIntensity={.2}/></mesh>
@@ -191,8 +191,48 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
    <mesh position={[-2.7,1.1,.78]}><boxGeometry args={[1.15,.95,.16]}/><meshStandardMaterial color="#59645e"/></mesh>
    <group position={[2.7,0,1.2]}><mesh position={[0,.55,0]}><boxGeometry args={[1.1,.18,1]}/><meshStandardMaterial color="#6b5945"/></mesh><mesh position={[0,1.2,-.38]}><boxGeometry args={[1.1,1.1,.15]}/><meshStandardMaterial color="#6b5945"/></mesh></group>
   </group>)}
-  {spots.map(spot=><group key={"station"+spot.index} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={spot.index%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh></group>)}
-  <Person refGroup={person} walkRef={walk}/>
+  {roomId==="team"&&<group>
+   <mesh rotation={[-Math.PI/2,0,0]} position={[0,.02,-4.8]}><planeGeometry args={[15.5,6.2]}/><meshStandardMaterial color="#777d75" roughness={.95}/></mesh>
+   {[
+    {name:"Argon Bhujel",role:"Founder",slug:"argon",x:-5.7,z:-3.1,initials:"AB"},
+    {name:"Manzil Bhujel",role:"Frontend Developer · CEO",slug:"manzil",x:-1.9,z:-3.1,initials:"MB"},
+    {name:"Nirjala Subedi",role:"Backend Developer · MERN",slug:"nirjala",x:1.9,z:-3.1,initials:"NS"},
+    {name:"Bishal Niraula",role:"Network Engineer",slug:"bishal",x:5.7,z:-3.1,initials:"BN"},
+    {name:"Tularam Limbu",role:"Video Editor · UI/UX",slug:"tularam",x:-3.8,z:-6.4,initials:"TL"},
+    {name:"Prasant Gadaily",role:"UI Designer",slug:"prasant",x:0,z:-6.4,initials:"PG"},
+    {name:"AD Adesh Dhimal",role:"Network Engineer",slug:"adesh",x:3.8,z:-6.4,initials:"AD"}
+   ].map((member,i)=><group key={member.slug} position={[member.x,0,member.z]}>
+    {/* Individual workstation and chair */}
+    <mesh position={[0,.82,0]} castShadow><boxGeometry args={[2.25,.14,1.05]}/><meshStandardMaterial color="#74563e" roughness={.72}/></mesh>
+    <mesh position={[0,.43,-.05]}><boxGeometry args={[.12,.78,.12]}/><meshStandardMaterial color="#424b46"/></mesh>
+    <mesh position={[0,.18,0]}><boxGeometry args={[1.45,.12,.78]}/><meshStandardMaterial color="#39433e"/></mesh>
+    <mesh position={[0,1.02,-.29]}><boxGeometry args={[1.12,.68,.055]}/><meshStandardMaterial color="#172321" emissive="#263c38" emissiveIntensity={.24}/></mesh>
+    <mesh position={[.72,.94,.16]}><boxGeometry args={[.24,.08,.18]}/><meshStandardMaterial color="#d6c59e" metalness={.3}/></mesh>
+    {/* Seated teammate: chair, torso and head */}
+    <mesh position={[0,.62,1.03]}><boxGeometry args={[.78,.12,.72]}/><meshStandardMaterial color="#343e39"/></mesh>
+    <mesh position={[0,1.12,1.28]}><boxGeometry args={[.82,.9,.18]}/><meshStandardMaterial color="#343e39"/></mesh>
+    <mesh position={[0,1.42,.92]}><capsuleGeometry args={[.24,.5,5,10]}/><meshStandardMaterial color={i%2?"#b9b6a9":"#344d4a"}/></mesh>
+    <mesh position={[0,2.02,.92]}><sphereGeometry args={[.19,16,12]}/><meshStandardMaterial color="#b98769"/></mesh>
+    {/* Portrait frame mounted behind the workstation, not a floating popup */}
+    <group position={[0,2.55,-.62]}>
+     <mesh><boxGeometry args={[1.22,1.38,.12]}/><meshStandardMaterial color="#202a27"/></mesh>
+     <mesh position={[0,0,.071]}><boxGeometry args={[1.08,1.24,.025]}/><meshStandardMaterial color="#d5c49d"/></mesh>
+     <Html position={[0,0,.095]} center distanceFactor={8} transform>
+      <div className="team-portrait-frame">
+       <img src={"/team/"+member.slug+".jpg"} alt={member.name} onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextElementSibling.style.display="grid"}}/>
+       <span style={{display:"none"}}>{member.initials}</span>
+      </div>
+     </Html>
+    </group>
+    {/* Name and role printed on the desk plaque */}
+    <Html position={[0,.94,.24]} center distanceFactor={7} transform>
+     <div className="team-desk-name"><b>{member.name}</b><small>{member.role}</small></div>
+    </Html>
+   </group>)}
+   <Html position={[0,3.7,-8.2]} center distanceFactor={12}><div className="team-room-wall-title">UUCC · OUR PEOPLE</div></Html>
+  </group>}
+  {roomId!=="team"&&spots.map(spot=><group key={"station"+spot.index} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={spot.index%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh></group>)}
+   <Person refGroup={person} walkRef={walk}/>
   <ContactShadows position={[0,-.1,0]} opacity={.3} scale={12} blur={2} far={3}/>
  </>;
 }
