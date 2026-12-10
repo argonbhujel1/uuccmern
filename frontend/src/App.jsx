@@ -94,7 +94,7 @@ function World({started,keysRef,cameraYaw,cameraPitch,setNearby,onOpen}){
 }
 export default function App(){
  const [started,setStarted]=useState(false),[nearby,setNearby]=useState(""),[panel,setPanel]=useState(""),[mapOpen,setMapOpen]=useState(false);
- const keysRef=useRef({}),cameraYaw=useRef(0),cameraPitch=useRef(0),drag=useRef(null);
+ const keysRef=useRef({}),cameraYaw=useRef(0),cameraPitch=useRef(0),drag=useRef(null),touchStart=useRef(null);
  const active=destinations.find(d=>d.id===nearby),data=content[panel];
  const openPanel=id=>{setPanel(id);setNearby(id)};
  useEffect(()=>{const map={ArrowUp:"forward",w:"forward",ArrowDown:"back",s:"back",ArrowLeft:"left",a:"left",ArrowRight:"right",d:"right"};const down=e=>{if(map[e.key]){keysRef.current[map[e.key]]=true;e.preventDefault()}if((e.key==="e"||e.key==="Enter")&&active)openPanel(active.id);if(e.key==="Escape")setPanel("")};const up=e=>{if(map[e.key])keysRef.current[map[e.key]]=false};window.addEventListener("keydown",down);window.addEventListener("keyup",up);return()=>{window.removeEventListener("keydown",down);window.removeEventListener("keyup",up)}},[nearby]);
