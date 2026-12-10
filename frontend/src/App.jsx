@@ -116,7 +116,11 @@ function World({started,keysRef,cameraYaw,cameraPitch,setNearby,onOpen}){
 }
 function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
  const person=useRef(), walk=useRef({legs:[],arms:[]}), cam=useRef(new THREE.Vector3(0,3,9)), velocity=useRef(new THREE.Vector3()), lastSpot=useRef("");
- const info=content[roomId]||content.company; const spots=(info.items||[]).slice(0,8).map((item,i)=>({title:item[0],detail:item[1],position:[-5.2+(i%4)*3.45,0,-2.5+Math.floor(i/4)*5]}));
+ const info=content[roomId]||content.company;
+ const roomNames=roomId==="services"?["Web & Software","Infrastructure","Design Studio","Consulting"]:roomId==="team"?["Leadership","Engineering","Design","Operations"]:roomId==="projects"?["Featured Projects","Business Platforms","Digital Commerce","Infrastructure"]:roomId==="company"?["Reception","Mission & Vision","Core Values","Why UUCC"]:["Department One","Department Two","Department Three","Department Four"];
+ const items=info.items||[];
+ const spots=items.slice(0,8).map((item,i)=>{const room=Math.floor(i/2),slot=i%2,rx=room%2===0?-4.5:4.5,rz=room<2?-4.5:4.5;return {title:item[0],detail:item[1],room,position:[rx+(slot===0?-1.1:1.1),0,rz]};});
+ const rooms=roomNames.map((name,i)=>({name,x:i%2===0?-4.5:4.5,z:i<2?-4.5:4.5,index:i}));
  useFrame(({camera},delta)=>{
   if(!person.current)return;
   const dt=Math.min(delta,.04),p=person.current.position,k=keysRef.current||{};
@@ -140,17 +144,26 @@ function InteriorWorld({keysRef,cameraYaw,cameraPitch,roomId,onNearbySpot}) {
   <mesh position={[-9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   <mesh position={[9,2.1,0]}><boxGeometry args={[.2,4.4,18]}/><meshStandardMaterial color="#a5a69b"/></mesh>
   <mesh position={[0,4.35,0]}><boxGeometry args={[18,.18,18]}/><meshStandardMaterial color="#343b38"/></mesh>
+  <mesh position={[-4.5,2.1,-4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[-4.5,2.1,4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[4.5,2.1,-4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[4.5,2.1,4.5]}><boxGeometry args={[.16,4.2,9]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[-4.5,2.1,-4.5]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[4.5,2.1,-4.5]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[-4.5,2.1,4.5]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
+  <mesh position={[4.5,2.1,4.5]}><boxGeometry args={[9,4.2,.16]}/><meshStandardMaterial color="#c1beb2"/></mesh>
   {[-5.8,0,5.8].map((x,i)=><group key={"window"+i} position={[x,2.5,-8.87]}><mesh><boxGeometry args={[2.3,1.65,.05]}/><meshStandardMaterial color="#304653" metalness={.2} roughness={.25}/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[.08,1.65,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh><mesh position={[0,0,.04]}><boxGeometry args={[2.3,.08,.08]}/><meshStandardMaterial color="#d2cbb8"/></mesh></group>)}
-  <group position={[0,0,-4.1]}>
-   <mesh position={[0,.82,0]} castShadow><boxGeometry args={[3.8,.16,1.15]}/><meshStandardMaterial color="#75543b" roughness={.7}/></mesh>
-   {[-1.65,1.65].map(x=><mesh key={x} position={[x,.4,0]}><boxGeometry args={[.12,.8,.95]}/><meshStandardMaterial color="#393c39"/></mesh>)}
-   <mesh position={[0,1.08,-.28]}><boxGeometry args={[1.35,.08,.7]}/><meshStandardMaterial color="#202a2c"/></mesh>
-   <mesh position={[0,1.48,-.28]}><boxGeometry args={[1.15,.72,.06]}/><meshStandardMaterial color="#141b1d" metalness={.3}/></mesh>
-   <mesh position={[0,1.48,-.235]}><boxGeometry args={[1.04,.6,.025]}/><meshStandardMaterial color="#536b70" emissive="#24383c" emissiveIntensity={.35}/></mesh>
-   <mesh position={[1.2,1.17,.2]}><cylinderGeometry args={[.06,.06,.08,16]}/><meshStandardMaterial color="#b8b5a8" metalness={.7}/></mesh>
-  </group>
-  {[-5.8,5.8].map((x,i)=><group key={"seat"+i} position={[x,0,2.3]}><mesh position={[0,.55,0]} castShadow><boxGeometry args={[1.35,.18,1.15]}/><meshStandardMaterial color={i?"#59645e":"#5b5147"}/></mesh><mesh position={[0,1.12,-.42]}><boxGeometry args={[1.35,1.05,.18]}/><meshStandardMaterial color={i?"#59645e":"#5b5147"}/></mesh><mesh position={[-.48,.27,0]}><boxGeometry args={[.12,.55,.12]}/><meshStandardMaterial color="#343936"/></mesh><mesh position={[.48,.27,0]}><boxGeometry args={[.12,.55,.12]}/><meshStandardMaterial color="#343936"/></mesh></group>)}
-  <group position={[-7.2,0,-6.8]}>{[0,1,2].map(i=><mesh key={i} position={[0,.8+i*.85,0]}><boxGeometry args={[.65,.08,.9]}/><meshStandardMaterial color="#614a36"/></mesh>)}</group>
+  {rooms.map(room=><group key={"room"+room.index} position={[room.x,0,room.z]}>
+   <mesh position={[0,.012,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[8.8,8.8]}/><meshStandardMaterial color={["#89877b","#7d8983","#85818a","#8a8175"][room.index]} roughness={.95}/></mesh>
+   <Html position={[0,3.35,0]} center distanceFactor={12}><div className="department-room-sign"><b>{room.name}</b><small>UUCC / DEPARTMENT {String(room.index+1).padStart(2,"0")}</small></div></Html>
+   <mesh position={[0,.85,-2.6]} castShadow><boxGeometry args={[2.6,.12,1.1]}/><meshStandardMaterial color="#75543b"/></mesh>
+   <mesh position={[0,1.35,-2.95]}><boxGeometry args={[1.2,.72,.06]}/><meshStandardMaterial color="#1c292b" emissive="#24383c" emissiveIntensity={.2}/></mesh>
+   {[-.9,.9].map(x=><mesh key={x} position={[x,.42,-2.6]}><boxGeometry args={[.12,.8,.95]}/><meshStandardMaterial color="#383d39"/></mesh>)}
+   <mesh position={[-2.7,.55,1.7]}><boxGeometry args={[1.15,.18,1.05]}/><meshStandardMaterial color="#59645e"/></mesh>
+   <mesh position={[-2.7,1.1,1.28]}><boxGeometry args={[1.15,.95,.16]}/><meshStandardMaterial color="#59645e"/></mesh>
+   <group position={[2.7,0,1.7]}><mesh position={[0,.55,0]}><boxGeometry args={[1.1,.18,1]}/><meshStandardMaterial color="#6b5945"/></mesh><mesh position={[0,1.2,-.38]}><boxGeometry args={[1.1,1.1,.15]}/><meshStandardMaterial color="#6b5945"/></mesh></group>
+  </group>)}
+  {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
   <mesh position={[0,4.18,0]}><boxGeometry args={[1.1,.08,1.1]}/><meshStandardMaterial color="#d8d0b9" emissive="#c4b995" emissiveIntensity={.6}/></mesh>
   {spots.map((spot,i)=><group key={"station"+i} position={spot.position}><mesh position={[0,.62,0]} castShadow><boxGeometry args={[1.25,1.15,.18]}/><meshStandardMaterial color={i%2?"#52645d":"#6b5945"} roughness={.75}/></mesh><mesh position={[0,1.48,0]}><boxGeometry args={[1.55,.72,.1]}/><meshStandardMaterial color="#202a28" emissive="#243b39" emissiveIntensity={.15}/></mesh><Html position={[0,2.05,0]} center distanceFactor={10}><div className="interior-station"><b>{String(i+1).padStart(2,"0")} / {spot.title}</b><small>WALK CLOSER TO INSPECT</small></div></Html></group>)}
   <Person refGroup={person} walkRef={walk}/>
