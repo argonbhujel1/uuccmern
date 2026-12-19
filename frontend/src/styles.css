@@ -36,3 +36,5 @@
 .team-desk-name small{font-size:7px;line-height:1.35;color:#ddc99f;margin-top:2px}
 .team-room-wall-title{padding:8px 18px;background:#202a27;border:1px solid #d5c49d;color:#e7dcc2;font:10px var(--mono);letter-spacing:.18em}
 @media(max-width:760px){.team-portrait-frame{width:68px;height:82px}.team-desk-name{width:112px}.team-desk-name b{font-size:8px}.team-desk-name small{font-size:6px}}
+
+.catalog-nav-link{font:9px var(--mono);letter-spacing:.12em;color:#e5dfcf;text-decoration:none;border:1px solid rgba(239,232,210,.42);padding:10px 12px;white-space:nowrap}.catalog-nav-link:hover{color:#d9c49a;border-color:#d9c49a}@media(max-width:760px){.catalog-nav-link{font-size:7px;padding:8px 7px}.game-header-right{gap:6px}}
